@@ -365,7 +365,7 @@ namespace ThoughtFocus.Service.Implementation
             }
             return obj;
         }
-        public GraduateProgramFormResponse GetForm(int userID, int formID, int programID, string termCode)
+        public GraduateProgramFormResponse GetForm(int userID, int formID, int programID, string termCode, int roleId)
         {
             GraduateProgramFormResponse obj = new GraduateProgramFormResponse();
 
@@ -375,7 +375,8 @@ namespace ThoughtFocus.Service.Implementation
                                           new SqlParameter("@UserID", SqlDbType.Int, 50) { Value = userID },
                                           new SqlParameter("@FormID", SqlDbType.Int, 50) { Value = formID },
                                           new SqlParameter("@ProgramID", SqlDbType.Int, 50) { Value = programID },
-                                          new SqlParameter("@TermCode", SqlDbType.VarChar, 10) { Value = termCode }
+                                          new SqlParameter("@TermCode", SqlDbType.VarChar, 10) { Value = termCode },
+                                          new SqlParameter("@LoggedInRole", SqlDbType.BigInt) { Value = roleId },
                                         };
 
             DataSet dtFormData = _helper.GetDataSet("[dbo].[GetForm]", parameters);
