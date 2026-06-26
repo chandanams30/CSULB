@@ -14,7 +14,7 @@ namespace ThoughtFocus.Service.Interfaces
         StudentProfileMessageBoardResponse GetStudentProfileMessageBoard(string CsulbId, string MessageBoardIdentifier);
         BaseResponse UpdateStudentProfileMessageBoard(UpdateStudentProfileMessageBoardRequest input);
         BaseResponse SaveStudentProfileData(SaveStudentProfileDataRequest input);
-        List<ApplicationList> GetApplications(int userId, string identifier);
+        List<ApplicationList> GetApplications(int userId, string identifier, int roleID);
         SemesterTermListResponse GetSemesterList(int applicationId);
         ApplicationProgramListResponse GetApplicationProgramList(int userID, int applicationTypeID, string termCode);
         StudentAppliedFormsByProgramsResponse GetStudentAppliedFormsByPrograms(int programID, string termCode, string CSULBID);
