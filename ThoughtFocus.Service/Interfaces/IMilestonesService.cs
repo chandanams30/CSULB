@@ -42,5 +42,6 @@ namespace ThoughtFocus.Service.Interfaces
         PublishedMilestoneDetailsResponse GetPublishedMilestoneDetails(int MilestoneTemplateID);
         StudentMilestoneListResponse GetStudentsMilestone(int UserID);
         BaseResponse SendRemainderToApprover(string ExternalApprovalIdentifier, int MilestoneFormID);
+
     }
 }

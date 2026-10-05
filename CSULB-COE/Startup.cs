@@ -160,6 +160,9 @@ namespace CSULB_COE
             //Rubrics
             services.AddScoped<IRubricsService, RubricsServiceImpl>();
 
+            //Student Teaching Milesone
+            services.AddScoped<IStudentTeachingMilestoneService, StudentTeachingMilestoneServiceImpl>();
+
             services.AddSwaggerGen(c => {
                 c.SwaggerDoc("v1", new OpenApiInfo
                 {
