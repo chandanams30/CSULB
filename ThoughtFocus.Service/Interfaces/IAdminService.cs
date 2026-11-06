@@ -33,6 +33,8 @@ namespace ThoughtFocus.Service.Interfaces
         BaseResponse UpsertInternCourseConfig(UpsertCSULBIDForIntern input);
         CompleteYourApplicationResponse getCompleteYourApplicationText(int applicationId, int programID);
         BaseResponse UpdateCompleteYourApplicationText(CompleteYourApplicationText input);
+        MilestoneDatesResponse GetMilestoneDates(string termCode);
+        BaseResponse UpdateSTMilestoneDates(UpdateMilestoneDates input);
 
     }
 }

@@ -1007,73 +1007,62 @@ namespace ThoughtFocus.Service.Implementation
 
             return user;
         }
-        public List<string> GetUsersByADGroups()
+        public MilestoneDatesResponse GetMilestoneDates(string termCode)
         {
-            var samAccountNames = new List<string>();
+            MilestoneDatesResponse obj = new MilestoneDatesResponse();
 
-            string groupDN =
-                "CN=CED-TF-TEST-DataFeed,OU=Groups,OU=CED,OU=Delegated-OUs,DC=campus,DC=ad,DC=csulb,DC=edu";
+            SqlParameter[] parameters ={
+                                            new SqlParameter("@TermCode", SqlDbType.VarChar,10) { Value = termCode }
+                                       };
+            DataSet dtApplicationPrograms = _helper.GetDataSet("[STMilestone].[GetMilestoneDates]", parameters);
 
             try
             {
-                using (var entry = new System.DirectoryServices.DirectoryEntry())
-                using (var searcher = new DirectorySearcher(entry))
+                if (dtApplicationPrograms.Tables.Count > 0)
                 {
-                    searcher.Filter =
-                        "(&(objectCategory=person)(objectClass=user)" +
-                        "(memberOf=" + EscapeLdapFilterValue(groupDN) + "))";
+                    obj = dtApplicationPrograms.Tables[0].AsEnumerable().Select(row =>
+                                                 new MilestoneDatesResponse
+                                                 {
+                                                     MilestoneOpenDate = Convert.ToDateTime(row["MilestoneOpenDate"]),
+                                                     MilestoneCloseDate = Convert.ToDateTime(row["MilestoneCloseDate"]),
+                                                 }).FirstOrDefault();
 
-                    searcher.PageSize = 1000;
-                    searcher.PropertiesToLoad.Add("sAMAccountName");
-
-                    using (SearchResultCollection results = searcher.FindAll())
-                    {
-                        foreach (SearchResult result in results)
-                        {
-                            try
-                            {
-                                if (result.Properties["sAMAccountName"].Count > 0)
-                                {
-                                    string samAccountName =
-                                        result.Properties["sAMAccountName"][0]?.ToString() ?? "";
-
-                                    if (!string.IsNullOrWhiteSpace(samAccountName))
-                                    {
-                                        samAccountNames.Add(samAccountName);
-                                    }
-                                }
-                            }
-                            catch (Exception ex)
-                            {
-                                _logger.LogWarning(ex,
-                                    "Error processing an AD user. Continuing with the next user.");
-                            }
-                        }
-                    }
+                    obj.IsSuccess = true;
+                    obj.Message = "Data Retrieved Successfully";
                 }
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "Error retrieving users from AD group CED-TF-TEST-DataFeed. Continuing with the next process.");
+                obj.IsSuccess = false;
+                obj.Message = "Data Retrieval Failed , Please contact site admin ";
+                obj.StackTrace = ex.Message;
             }
-
-            _logger.LogInformation(
-                "Retrieved {Count} AD users from CED-TF-TEST-DataFeed.",
-                samAccountNames.Count);
-
-            return samAccountNames;
+            return obj;
         }
-        private static string EscapeLdapFilterValue(string value)
+        public BaseResponse UpdateSTMilestoneDates(UpdateMilestoneDates input)
         {
-            return value
-                .Replace("\\", "\\5c")
-                .Replace("*", "\\2a")
-                .Replace("(", "\\28")
-                .Replace(")", "\\29")
-                .Replace("\0", "\\00");
+            BaseResponse response = new BaseResponse();
+
+                SqlParameter[] parameters =
+                                       {
+                                          new SqlParameter("@TermCode", SqlDbType.VarChar,10) { Value = input.TermCode },
+                                          new SqlParameter("@MilestoneOpenDate", SqlDbType.DateTime) {Value = input.MilestoneOpenDate},
+                                          new SqlParameter("@MilestoneCloseDate", SqlDbType.DateTime) {Value = input.MilestoneCloseDate},
+                                        };
+                var result = _helper.InsertTable("[STMilestone].[UpdateSTMilestoneDates]", parameters);
+                
+            try
+            {
+                response.Message = "Milestone dates saved successfully";
+                response.IsSuccess = true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, ex.Message);
+                response.Message = ex.Message;
+                response.IsSuccess = false;
+            }
+            return response;
         }
-
-
     }
 }
