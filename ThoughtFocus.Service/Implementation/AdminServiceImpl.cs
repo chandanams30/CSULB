@@ -1064,5 +1064,72 @@ namespace ThoughtFocus.Service.Implementation
             }
             return response;
         }
+        public List<string> GetUsersByADGroups()
+        {
+            var samAccountNames = new List<string>();
+
+            string groupDN =
+                "CN=CED-TF-TEST-DataFeed,OU=Groups,OU=CED,OU=Delegated-OUs,DC=campus,DC=ad,DC=csulb,DC=edu";
+
+            try
+            {
+                using (var entry = new System.DirectoryServices.DirectoryEntry())
+                using (var searcher = new DirectorySearcher(entry))
+                {
+                    searcher.Filter =
+                        "(&(objectCategory=person)(objectClass=user)" +
+                        "(memberOf=" + EscapeLdapFilterValue(groupDN) + "))";
+
+                    searcher.PageSize = 1000;
+                    searcher.PropertiesToLoad.Add("sAMAccountName");
+
+                    using (SearchResultCollection results = searcher.FindAll())
+                    {
+                        foreach (SearchResult result in results)
+                        {
+                            try
+                            {
+                                if (result.Properties["sAMAccountName"].Count > 0)
+                                {
+                                    string samAccountName =
+                                        result.Properties["sAMAccountName"][0]?.ToString() ?? "";
+
+                                    if (!string.IsNullOrWhiteSpace(samAccountName))
+                                    {
+                                        samAccountNames.Add(samAccountName);
+                                    }
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                _logger.LogWarning(ex,
+                                    "Error processing an AD user. Continuing with the next user.");
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex,
+                    "Error retrieving users from AD group CED-TF-TEST-DataFeed. Continuing with the next process.");
+            }
+
+            _logger.LogInformation(
+                "Retrieved {Count} AD users from CED-TF-TEST-DataFeed.",
+                samAccountNames.Count);
+
+            return samAccountNames;
+        }
+        private static string EscapeLdapFilterValue(string value)
+        {
+            return value
+                .Replace("\\", "\\5c")
+                .Replace("*", "\\2a")
+                .Replace("(", "\\28")
+                .Replace(")", "\\29")
+                .Replace("\0", "\\00");
+        }
+
     }
 }
