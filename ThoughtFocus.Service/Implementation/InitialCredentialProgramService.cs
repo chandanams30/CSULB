@@ -2029,6 +2029,7 @@ namespace ThoughtFocus.Service.Implementation
                 string supportsAndMotivatesStudents = string.Empty;
                 string predictStudentFutureTeacher = string.Empty;
                 string comment = string.Empty;
+                string date = string.Empty;
 
 
                 JObject personalInfo = (JObject)schema["personalInfo"];
@@ -2041,6 +2042,7 @@ namespace ThoughtFocus.Service.Implementation
                 candidateName = Convert.ToString(personalInfo.GetValue("candidateName"));
                 demonstrationTeacherName = Convert.ToString(personalInfo.GetValue("demonstrationTeacherName"));
                 candidateSpentHours = Convert.ToString(personalInfo.GetValue("candidateSpentHours"));
+                date = Convert.ToString(personalInfo.GetValue("date"));
                 comment = Convert.ToString(schema.GetValue("comments"));
                 //Comunication Skills
                 foreach (JObject content in comunicationSkills.Children<JObject>())
@@ -2204,7 +2206,8 @@ namespace ThoughtFocus.Service.Implementation
                                                                      .Replace("[[RealisticExpectationsForBehavior]]", realisticExpectationsForBehavior)
                                                                      .Replace("[[SupportsAndMotivatesStudents]]", supportsAndMotivatesStudents)
                                                                      .Replace("[[PredictStudentFutureTeacher]]", predictStudentFutureTeacher)
-                                                                     .Replace("[[Comments]]", comment);
+                                                                     .Replace("[[Comments]]", comment)
+                                                                     .Replace("[[date]]", date);
                 // get the filecontent
                 pdfFileContent = GetPDFFileContent(evaluationTemplateBody);
 
