@@ -51,6 +51,7 @@ namespace ThoughtFocus.Service.Interfaces
         ClinicalPracticeEquivalencyAttachmentList GetClinicalPracticeEquivalencyAttachmentList(int UserID, int FormID);
         BaseResponse UpdateAdmissionRequirementsMailBody(AdmissionRequirementsBody input);
         AdmissionRequirementsBodyResponse GetAdmissionRequirementsMailBody(int programID, string sectionName, string categoryName, string identifier, string name);
+        BaseResponse DeleteEvaluations(DeleteEvaluationRequest input);
 
     }
 }
