@@ -857,6 +857,23 @@ namespace CSULB_COE.Controllers
                 return response;
             }
         }
-
+        [HttpPost("DeleteEvaluation")]
+        public BaseResponse DeleteEvaluations(DeleteEvaluationRequest input)
+        {
+            try
+            {
+                BaseResponse response = _initialCredentialProgramService.DeleteEvaluations(input);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                BaseResponse response = new BaseResponse();
+                response.IsSuccess = false;
+                response.Message = "Failed to delete data , please try after sometime";
+                response.StackTrace = ex.Message;
+                _logger.LogError(ex, ex.Message);
+                return response;
+            }
+        }
     }
 }

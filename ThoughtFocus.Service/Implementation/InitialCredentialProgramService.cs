@@ -2868,6 +2868,39 @@ namespace ThoughtFocus.Service.Implementation
             }
             return obj;
         }
+        public BaseResponse DeleteEvaluations(DeleteEvaluationRequest input)
+        {
+            BaseResponse response = new BaseResponse();
+            SqlParameter[] parameters =
+                                    {
+                                           new SqlParameter("@FormID", SqlDbType.BigInt) { Value = input.FormID },
+                                           new SqlParameter("@LetterOfRecommendationID", SqlDbType.BigInt) { Value = input.LetterOfRecommendationID }
+                                     };
+            try
+            {
+                DataTable dtEval = _helper.GetDataTable("[Application].[DeleteEvaluations]", parameters);
+                if (dtEval.Rows.Count > 0)
+                {
+                    if (Convert.ToString(dtEval.Rows[0]["RESULT"]) == "SUCCESS")
+                    {
+                        response.Message = "Evalaution Deleted Successfully";
+                        response.IsSuccess = true;
+                    }
+                    else if (Convert.ToString(dtEval.Rows[0]["RESULT"]) == "FAILURE")
+                    {
+                        response.Message = "Failed to Delete Evalaution";
+                        response.IsSuccess = true;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.IsSuccess = false;
+                response.Message = "Data Retrieval Failed , Please contact site admin ";
+                response.StackTrace = ex.Message;
+            }
+            return response;
+        }
         private string GetMailBodyTemplateByProgramID(int programID)
         {
             string body = string.Empty;

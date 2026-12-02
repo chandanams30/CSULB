@@ -107,4 +107,9 @@ namespace ThoughtFocus.Domain.Request.InitialCredentialProgram
         public string EmailBody { get; set; }
         public string Identifier { get; set; }
     }
+    public class DeleteEvaluationRequest
+    {
+        public int FormID { get; set; }
+        public int LetterOfRecommendationID { get; set; }
+    }
 }
