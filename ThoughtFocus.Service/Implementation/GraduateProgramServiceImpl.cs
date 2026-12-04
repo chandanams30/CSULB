@@ -1284,9 +1284,23 @@ namespace ThoughtFocus.Service.Implementation
                                 subject = "Application Offered";
                                 beforeBody = "<html><body><div><img alt=\"logo\" src=[[logoPath]] style=\"width:300px; height:auto;\" /></div>";
                             }
-                            else if (formStateID == 9)
+                            else if (formStateID == 9 && applicationTypeID == 1)
                             {
-                                subject = "Application Disqualified";
+                                //subject = "Application Disqualified";
+                                subject = programID switch
+                                {
+                                    1 => "CSULB Education Specialist Credential Program Admissions",
+                                    2 => "CSULB Multiple Subject Credential Program Admissions",
+                                    3 => "CSULB PK3 Education Specialist Credential Program Admissions",
+                                    4 => "CSULB Single Subject Credential Program Admissions",
+                                    6 => "CSULB Urban Dual Credential Program Admissions"
+                                };
+
+                                beforeBody = "<html><body><div><img alt=\"logo\" src=[[logoPath]] style=\"width:300px; height:auto;\" /></div>";
+                            }
+                            else if (formStateID == 9 && applicationTypeID == 2)
+                            {
+                                subject = "CSULB College of Education Master's Degree and/or Advanced Credential Program Application Update";
                                 beforeBody = "<html><body><div><img alt=\"logo\" src=[[logoPath]] style=\"width:300px; height:auto;\" /></div>";
                             }
                         //else(formStateID == 11)
