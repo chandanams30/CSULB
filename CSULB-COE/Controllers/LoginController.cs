@@ -216,11 +216,11 @@ namespace CSULB_COE.Controllers
                 //}
                 //end Region
 
-
+                //Check for Grade Admin
                 List<string> samAccountNames = new List<string>();
                 try
                 {
-                    samAccountNames = _userLoginService.GetUsersByADGroup();
+                    samAccountNames = _userLoginService.GetUsersByADGroup("GradeAdmin");
                 }
                 catch (Exception ex)
                 {
@@ -231,14 +231,11 @@ namespace CSULB_COE.Controllers
                 // Log the retrieved users
                 for (int i = 0; i < samAccountNames.Count; i++)
                 {
-                    _logger.LogInformation(
-                        "AD User {Index}: {SamAccountName}",
-                        i + 1,
-                        samAccountNames[i]);
+                    _logger.LogInformation("AD User {Index}: {SamAccountName}",i + 1,samAccountNames[i]);
                 }
-                _logger.LogInformation(
-                           "emplid" +
-                           response.CSULBID);
+
+                _logger.LogInformation("emplid" + response.CSULBID);
+
                 if (samAccountNames.Contains(response.CSULBID, StringComparer.OrdinalIgnoreCase))
                 {
                     // CSULBID matches an sAMAccountName in the AD group
@@ -249,6 +246,37 @@ namespace CSULB_COE.Controllers
                     });
                     _logger.LogInformation(
                         "Grade Admin role added for the logged in user" +
+                        response.CSULBID);
+
+                }
+                //Check for Student Teaching Approver 
+                List<string> samAccountName = new List<string>();
+                try
+                {
+                    samAccountName = _userLoginService.GetUsersByADGroup("StudentTeachingApprover");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex,
+                        "Failed to retrieve AD users. Continuing with the next process.");
+                }
+
+                // Log the retrieved users
+                for (int i = 0; i < samAccountName.Count; i++)
+                {
+                    _logger.LogInformation("AD User {Index}: {SamAccountName} for ST Approver", i + 1, samAccountName[i]);
+                }
+
+                if (samAccountName.Contains(response.CSULBID, StringComparer.OrdinalIgnoreCase))
+                {
+                    // CSULBID matches an sAMAccountName in the AD group
+                    response.Roles.Add(new Roles
+                    {
+                        RoleId = 16,
+                        RoleName = "Student Teaching Approver"
+                    });
+                    _logger.LogInformation(
+                        "Student Teaching Approver role added for the logged in user" +
                         response.CSULBID);
 
                 }
@@ -516,10 +544,9 @@ namespace CSULB_COE.Controllers
 
                     
                     List<string> samAccountNames = new List<string>();
-
                     try
                     {
-                        samAccountNames = _userLoginService.GetUsersByADGroup();
+                        samAccountNames = _userLoginService.GetUsersByADGroup("GradeAdmin");
                     }
                     catch (Exception ex)
                     {
@@ -549,6 +576,38 @@ namespace CSULB_COE.Controllers
                         _logger.LogInformation(
                             "Grade Admin role added for the logged in user" +
                             emplid);
+
+                    }
+
+                    //Check for Student Teaching Approver 
+                    List<string> samAccountName = new List<string>();
+                    try
+                    {
+                        samAccountName = _userLoginService.GetUsersByADGroup("StudentTeachingApprover");
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex,
+                            "Failed to retrieve AD users. Continuing with the next process.");
+                    }
+
+                    // Log the retrieved users
+                    for (int i = 0; i < samAccountName.Count; i++)
+                    {
+                        _logger.LogInformation("AD User {Index}: {SamAccountName} for ST Approver", i + 1, samAccountName[i]);
+                    }
+
+                    if (samAccountName.Contains(response.CSULBID, StringComparer.OrdinalIgnoreCase))
+                    {
+                        // CSULBID matches an sAMAccountName in the AD group
+                        response.Roles.Add(new Roles
+                        {
+                            RoleId = 16,
+                            RoleName = "Student Teaching Approver"
+                        });
+                        _logger.LogInformation(
+                            "Student Teaching Approver role added for the logged in user" +
+                            response.CSULBID);
 
                     }
 

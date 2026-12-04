@@ -35,5 +35,6 @@ namespace ThoughtFocus.Service.Interfaces
         StudentTeachingMessageBoardResponse GetStudentTeachingMessageBoard(int UserID, int FormID, int ProgramID, string TermCode);
         BaseResponse UpdateStudentTeachingMessageBoard(StudentTeachingMessageBoardRequest input);
         BaseResponse RemoveStudentTeachingReviewer(AddSTReviewerRequest input);
+        List<string> GetUsersByADGroupsForST(string Identifier);
     }
 }

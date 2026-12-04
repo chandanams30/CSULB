@@ -576,11 +576,20 @@ namespace ThoughtFocus.Service.Implementation
         }
 
 
-        public List<string> GetUsersByADGroup()
+        public List<string> GetUsersByADGroup(string Identifier)
         {
             var samAccountNames = new List<string>();
-
-            string groupDN = "CN=ES-EXT-LBSSR_MYCED_GRADES-Criteria,OU=Managed,OU=Groups,OU=Enterprise Support,DC=campus,DC=ad,DC=csulb,DC=edu"; 
+            string groupDN = string.Empty;
+            if (Identifier == "GradeAdmin")
+            {
+                //groupDN = "CN=CED-TF-TEST-DataFeed,OU=Groups,OU=CED,OU=Delegated-OUs,DC=campus,DC=ad,DC=csulb,DC=edu";
+                groupDN = "CN=ES-EXT-LBSSR_MYCED_GRADES-Criteria,OU=Managed,OU=Groups,OU=Enterprise Support,DC=campus,DC=ad,DC=csulb,DC=edu";
+            }
+            else if (Identifier == "StudentTeachingApprover")
+            {
+                groupDN = "CN=CED-MYCED-STAPP-Approver,OU=Groups,OU=CED,OU=Delegated-OUs,DC=campus,DC=ad,DC=csulb,DC=edu";
+            }
+           // string groupDN = "CN=ES-EXT-LBSSR_MYCED_GRADES-Criteria,OU=Managed,OU=Groups,OU=Enterprise Support,DC=campus,DC=ad,DC=csulb,DC=edu"; 
                 //"CN=ES-EXT-LBSSR_MYCED_GRADES-Criteria,OU=Managed,OU=Groups,OU=Enterprise Support,DC=campus,DC=ad,DC=csulb,DC=edu"; -- Grade Admin
                 //"ES-EXT-LBSSR_MYCED_GRADES-Criteria";
                // "CN=CED-TF-TEST-DataFeed,OU=Groups,OU=CED,OU=Delegated-OUs,DC=campus,DC=ad,DC=csulb,DC=edu";

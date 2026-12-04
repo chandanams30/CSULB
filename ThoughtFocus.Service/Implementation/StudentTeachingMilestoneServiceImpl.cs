@@ -9,6 +9,7 @@ using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.DirectoryServices;
 using System.IO;
 using System.Linq;
 using System.Net.Mail;
@@ -872,21 +873,22 @@ namespace ThoughtFocus.Service.Implementation
         
             try
             {
-                    var gradeAdminUserNameTest = _configuration["ApplicationKeys:StudentTeachingApprovers"];
+                //var gradeAdminUserNameTest = _configuration["ApplicationKeys:StudentTeachingApprovers"];
+                var gradeAdminUsersList = GetUsersByADGroupsForST("StudentTeachingApprover");
 
-                    if (!string.IsNullOrWhiteSpace(gradeAdminUserNameTest))
+                    if (gradeAdminUsersList != null && gradeAdminUsersList.Count > 0)
                     {
-                        var csulbids = gradeAdminUserNameTest
-                            .Split(',', StringSplitOptions.RemoveEmptyEntries)
-                            .Select(id => id.Trim())
-                            .Where(id => !string.IsNullOrWhiteSpace(id))
-                            .Distinct(StringComparer.OrdinalIgnoreCase);
+                        //var csulbids = gradeAdminUserNameTest
+                        //    .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                        //    .Select(id => id.Trim())
+                        //    .Where(id => !string.IsNullOrWhiteSpace(id))
+                        //    .Distinct(StringComparer.OrdinalIgnoreCase);
                                 
                         obj.ADGroupUsersList ??= new List<ADGroupUsersList>();
 
-                        foreach (var csulbid in csulbids)
+                        foreach (var csulbid in gradeAdminUsersList.Where(id => !string.IsNullOrWhiteSpace(id)).Distinct(StringComparer.OrdinalIgnoreCase))
                         {
-                        ADGroupUsersList gradeAdminUser = GetUserIDByCSULBID(csulbid);
+                            ADGroupUsersList gradeAdminUser = GetUserIDByCSULBID(csulbid.Trim());
 
                             if (gradeAdminUser != null)
                             {
@@ -1057,7 +1059,6 @@ namespace ThoughtFocus.Service.Implementation
                     string subject = "Milestone Approved by the Approver";
                     body = body.Replace("[[logoPath]]", logoText)
                                .Replace("[[studentName]]", studentDetails.FirstName + " " + studentDetails.LastName);
-                    studentDetails.EMAIL = "ramyashree.suresh@thoughtfocus.com";
                     _sendMail.SendEmail(studentDetails.EMAIL, "", "COMMON", subject, body, "");
                 }
             }
@@ -1235,6 +1236,79 @@ namespace ThoughtFocus.Service.Implementation
             response.Message = "Reviewer Removed Successfully";
             response.IsSuccess = true;
             return response;
+        }
+        public List<string> GetUsersByADGroupsForST(string Identifier)
+        {
+            var samAccountNames = new List<string>();
+            string groupDN = string.Empty;
+            if (Identifier == "GradeAdmin")
+            {
+                //groupDN = "CN=CED-TF-TEST-DataFeed,OU=Groups,OU=CED,OU=Delegated-OUs,DC=campus,DC=ad,DC=csulb,DC=edu";
+                groupDN = "CN=ES-EXT-LBSSR_MYCED_GRADES-Criteria,OU=Managed,OU=Groups,OU=Enterprise Support,DC=campus,DC=ad,DC=csulb,DC=edu";
+            }
+            else if (Identifier == "StudentTeachingApprover")
+            {
+                groupDN = "CN=CED-MYCED-STAPP-Approver,OU=Groups,OU=CED,OU=Delegated-OUs,DC=campus,DC=ad,DC=csulb,DC=edu";
+            }
+
+            try
+            {
+                using (var entry = new System.DirectoryServices.DirectoryEntry())
+                using (var searcher = new DirectorySearcher(entry))
+                {
+                    searcher.Filter =
+                        "(&(objectCategory=person)(objectClass=user)" +
+                        "(memberOf=" + EscapeLdapFilterValue(groupDN) + "))";
+
+                    searcher.PageSize = 1000;
+                    searcher.PropertiesToLoad.Add("sAMAccountName");
+
+                    using (SearchResultCollection results = searcher.FindAll())
+                    {
+                        foreach (SearchResult result in results)
+                        {
+                            try
+                            {
+                                if (result.Properties["sAMAccountName"].Count > 0)
+                                {
+                                    string samAccountName =
+                                        result.Properties["sAMAccountName"][0]?.ToString() ?? "";
+
+                                    if (!string.IsNullOrWhiteSpace(samAccountName))
+                                    {
+                                        samAccountNames.Add(samAccountName);
+                                    }
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                _logger.LogWarning(ex,
+                                    "Error processing an AD user. Continuing with the next user.");
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex,
+                    "Error retrieving users from AD group CED-TF-TEST-DataFeed. Continuing with the next process.");
+            }
+
+            _logger.LogInformation(
+                "Retrieved {Count} AD users from CED-TF-TEST-DataFeed.",
+                samAccountNames.Count);
+
+            return samAccountNames;
+        }
+        private static string EscapeLdapFilterValue(string value)
+        {
+            return value
+                .Replace("\\", "\\5c")
+                .Replace("*", "\\2a")
+                .Replace("(", "\\28")
+                .Replace(")", "\\29")
+                .Replace("\0", "\\00");
         }
 
     }

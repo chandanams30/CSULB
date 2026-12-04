@@ -385,7 +385,7 @@ namespace ThoughtFocus.Service.Implementation
 
                     try
                     {
-                        samAccountNames = GetUsersByADGroups();
+                        samAccountNames = GetUsersByADGroups("GradeAdmin");
                     }
                     catch (Exception ex)
                     {
@@ -412,6 +412,7 @@ namespace ThoughtFocus.Service.Implementation
                         obj.userList.AddRange(gradeAdminUsers);
                     }
                 }
+
 
             }
             catch (Exception ex)
@@ -1077,56 +1078,63 @@ namespace ThoughtFocus.Service.Implementation
             }
             return response;
         }
-        public List<string> GetUsersByADGroups()
+        public List<string> GetUsersByADGroups(string Identifier)
         {
             var samAccountNames = new List<string>();
-
-            string groupDN =
-                "CN=CED-TF-TEST-DataFeed,OU=Groups,OU=CED,OU=Delegated-OUs,DC=campus,DC=ad,DC=csulb,DC=edu";
-
-            try
+            string groupDN = string.Empty;
+            if (Identifier == "GradeAdmin")
             {
-                using (var entry = new System.DirectoryServices.DirectoryEntry())
-                using (var searcher = new DirectorySearcher(entry))
+                //groupDN = "CN=CED-TF-TEST-DataFeed,OU=Groups,OU=CED,OU=Delegated-OUs,DC=campus,DC=ad,DC=csulb,DC=edu";
+                groupDN = "CN=ES-EXT-LBSSR_MYCED_GRADES-Criteria,OU=Managed,OU=Groups,OU=Enterprise Support,DC=campus,DC=ad,DC=csulb,DC=edu";
+            }
+            else if (Identifier == "StudentTeachingApprover")
+            {
+                groupDN = "CN=CED-MYCED-STAPP-Approver,OU=Groups,OU=CED,OU=Delegated-OUs,DC=campus,DC=ad,DC=csulb,DC=edu";
+            }
+
+                try
                 {
-                    searcher.Filter =
-                        "(&(objectCategory=person)(objectClass=user)" +
-                        "(memberOf=" + EscapeLdapFilterValue(groupDN) + "))";
-
-                    searcher.PageSize = 1000;
-                    searcher.PropertiesToLoad.Add("sAMAccountName");
-
-                    using (SearchResultCollection results = searcher.FindAll())
+                    using (var entry = new System.DirectoryServices.DirectoryEntry())
+                    using (var searcher = new DirectorySearcher(entry))
                     {
-                        foreach (SearchResult result in results)
-                        {
-                            try
-                            {
-                                if (result.Properties["sAMAccountName"].Count > 0)
-                                {
-                                    string samAccountName =
-                                        result.Properties["sAMAccountName"][0]?.ToString() ?? "";
+                        searcher.Filter =
+                            "(&(objectCategory=person)(objectClass=user)" +
+                            "(memberOf=" + EscapeLdapFilterValue(groupDN) + "))";
 
-                                    if (!string.IsNullOrWhiteSpace(samAccountName))
+                        searcher.PageSize = 1000;
+                        searcher.PropertiesToLoad.Add("sAMAccountName");
+
+                        using (SearchResultCollection results = searcher.FindAll())
+                        {
+                            foreach (SearchResult result in results)
+                            {
+                                try
+                                {
+                                    if (result.Properties["sAMAccountName"].Count > 0)
                                     {
-                                        samAccountNames.Add(samAccountName);
+                                        string samAccountName =
+                                            result.Properties["sAMAccountName"][0]?.ToString() ?? "";
+
+                                        if (!string.IsNullOrWhiteSpace(samAccountName))
+                                        {
+                                            samAccountNames.Add(samAccountName);
+                                        }
                                     }
                                 }
-                            }
-                            catch (Exception ex)
-                            {
-                                _logger.LogWarning(ex,
-                                    "Error processing an AD user. Continuing with the next user.");
+                                catch (Exception ex)
+                                {
+                                    _logger.LogWarning(ex,
+                                        "Error processing an AD user. Continuing with the next user.");
+                                }
                             }
                         }
                     }
                 }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex,
-                    "Error retrieving users from AD group CED-TF-TEST-DataFeed. Continuing with the next process.");
-            }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex,
+                        "Error retrieving users from AD group CED-TF-TEST-DataFeed. Continuing with the next process.");
+                }
 
             _logger.LogInformation(
                 "Retrieved {Count} AD users from CED-TF-TEST-DataFeed.",
