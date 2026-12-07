@@ -2235,5 +2235,111 @@ namespace ThoughtFocus.Service.Implementation
             }
             return response;
         }
+        public BaseResponse SaveStudentProfileCertificationsData(StudentProfileCertificationsRequest input)
+        {
+            BaseResponse response = new BaseResponse();
+            SqlParameter[] parameters =
+                                       {
+                                          new SqlParameter("@CSULBID", SqlDbType.VarChar,9) { Value = input.CSULBID  },
+                                          new SqlParameter("@FormID", SqlDbType.BigInt) { Value = input.FormID  },
+                                          new SqlParameter("@UserID", SqlDbType.BigInt) { Value = input.UserId },
+                                          new SqlParameter("@CredentialApplicationJSON", SqlDbType.NVarChar,255) { Value = input.CredentialApplicationJSON },
+                                        };
+
+            int id = _helper.InsertTable("[dbo].[SaveStudentProfileCertificationsData]", parameters);
+            response.Message = "Student profile data saved successfully";
+            response.IsSuccess = true;
+            return response;
+        }
+
+        public StudentProfileCertificationsResponse GetStudentProfileCertificationsData(string CSULBID, int UserID, int formID)
+        {
+            StudentProfileCertificationsResponse obj = new StudentProfileCertificationsResponse();
+            SqlParameter[] parameters =
+                                    {
+                                          new SqlParameter("@FormID", SqlDbType.BigInt) { Value = formID },
+                                          new SqlParameter("@CSULBID", SqlDbType.VarChar, 9) { Value = CSULBID },
+                                           new SqlParameter("@UserID", SqlDbType.BigInt) { Value = UserID },
+                                          new SqlParameter("@FormID", SqlDbType.BigInt) { Value = formID }
+
+        };
+            DataSet dtStudentProfile = _helper.GetDataSet("[dbo].[GetStudentTeachingObservations]", parameters);
+            try
+            {
+                if (dtStudentProfile.Tables.Count > 0)
+                {
+                    obj.studentProfileCertifications = dtStudentProfile.Tables[0].AsEnumerable().Select(row => new StudentProfileCertifications
+                    {
+                        CSULBID = Convert.ToString(row["CSULBID"]),
+                        FormID =  Convert.ToInt32(row["FormID"]),
+                        UserID =  Convert.ToInt32(row["UserID"]),
+                        CredentialApplicationJSON = Convert.ToString(row["CredentialApplicationJSON"])
+
+                    }).FirstOrDefault();
+
+                    obj.studentProfileCredentialSubPanel = dtStudentProfile.Tables[0].AsEnumerable().Select(row => new StudentProfileCredentialSubPanel
+                    {
+                        CSULBID = Convert.ToString(row["CSULBID"]),
+                        FormID = Convert.ToInt32(row["FormID"]),
+                        UserID = Convert.ToInt32(row["UserID"]),
+                        CredentialSubPanelJSON = Convert.ToString(row["CredentialSubPanelJSON"])
+
+                    }).FirstOrDefault();
+
+                    obj.studentProfileCertificationNotes = dtStudentProfile.Tables[0].AsEnumerable().Select(row => new StudentProfileCertificationNotes
+                    {
+                        CertificationNotesJSON = Convert.ToString(row["CertificationNotesJSON"])
+
+                    }).FirstOrDefault();
+                }
+                obj.IsSuccess = true;
+                obj.Message = "Data Retrieved Successfully";
+
+            }
+            catch (Exception ex)
+            {
+                obj.IsSuccess = false;
+                obj.Message = "Data Retrieval Failed , Please contact site admin ";
+                obj.StackTrace = ex.Message;
+            }
+            return obj;
+
+        }
+
+        public StudentProfileCertificationsDropDownResponse GetStudentProfileCertificationsDropDowns(string Identifier)
+        {
+            StudentProfileCertificationsDropDownResponse obj = new StudentProfileCertificationsDropDownResponse();
+            SqlParameter[] parameters =
+                                    {
+                                          new SqlParameter("@Identifier", SqlDbType.VarChar, 255) { Value = Identifier }
+
+        };
+            DataSet dtStudentProfile = _helper.GetDataSet("[master].[GetSPCertificationApplicationDropDown]", parameters);
+            try
+            {
+                if (dtStudentProfile.Tables.Count > 0)
+                {
+                    obj.studentProfileCertificationsDropDown = dtStudentProfile.Tables[0].AsEnumerable().Select(row => new StudentProfileCertificationsDropDown
+                    {
+                        Identifier = Convert.ToString(row["CSULBID"]),
+                        Name = Convert.ToString(row["CredentialApplicationJSON"])
+
+                    }).ToList();
+                }
+                obj.IsSuccess = true;
+                obj.Message = "Data Retrieved Successfully";
+
+            }
+            catch (Exception ex)
+            {
+                obj.IsSuccess = false;
+                obj.Message = "Data Retrieval Failed , Please contact site admin ";
+                obj.StackTrace = ex.Message;
+            }
+            return obj;
+
+        }
+
+
     }
 }

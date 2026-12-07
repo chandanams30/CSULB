@@ -186,4 +186,62 @@ namespace ThoughtFocus.Domain.Request.StudentProfile
     {
         public Guid UniqueID { get; set; }
     }
+
+    public class StudentProfileCertificationsRequest
+    {
+        public string CSULBID { get; set; }
+        public string CredentialApplicationJSON { get; set; }
+        public int FormID { get; set; }
+        public int UserId { get; set; }
+
+    }
+    public class StudentProfileCertificationsResponse : BaseResponse
+    {
+        public StudentProfileCertifications studentProfileCertifications { get; set; }
+        public StudentProfileCredentialSubPanel studentProfileCredentialSubPanel { get; set; }
+        public StudentProfileRenewalCodes studentProfileRenewalCodes { get; set; }
+        public StudentProfileCertificationNotes studentProfileCertificationNotes { get; set; }
+
+
+
+    }
+    public class StudentProfileCertifications
+    {
+        public int ID { get; set; }
+        public int FormID { get; set; }
+        public string CredentialApplicationJSON { get; set; }
+        public string CSULBID { get; set; }
+        public int UserID { get; set; }
+
+    }
+    public class StudentProfileCredentialSubPanel
+    {
+        public int ID { get; set; }
+        public int FormID { get; set; }
+        public string CredentialSubPanelJSON { get; set; }
+        public string CSULBID { get; set; }
+        public int UserID { get; set; }
+
+    }
+    public class StudentProfileRenewalCodes
+    {
+        public string RenewalCodesJSON { get; set; }
+
+    }
+    public class StudentProfileCertificationNotes
+    {
+        public string CertificationNotesJSON { get; set; }
+
+    }
+    public class StudentProfileCertificationsDropDownResponse : BaseResponse
+    {
+        public List<StudentProfileCertificationsDropDown> studentProfileCertificationsDropDown { get; set; }
+    }
+    public class StudentProfileCertificationsDropDown
+    {
+        public int ID { get; set; }
+        public string Identifier { get; set; }
+        public string Name { get; set; }
+
+    }
 }
