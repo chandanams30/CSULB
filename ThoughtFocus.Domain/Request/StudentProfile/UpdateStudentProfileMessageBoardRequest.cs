@@ -190,7 +190,7 @@ namespace ThoughtFocus.Domain.Request.StudentProfile
     public class StudentProfileCertificationsRequest
     {
         public string CSULBID { get; set; }
-        public string CredentialApplicationJSON { get; set; }
+        public string CertificationsJSON { get; set; }
         public int FormID { get; set; }
         public int UserId { get; set; }
 
@@ -201,8 +201,7 @@ namespace ThoughtFocus.Domain.Request.StudentProfile
         public StudentProfileCredentialSubPanel studentProfileCredentialSubPanel { get; set; }
         public StudentProfileRenewalCodes studentProfileRenewalCodes { get; set; }
         public StudentProfileCertificationNotes studentProfileCertificationNotes { get; set; }
-
-
+        public StudentProfileOtherCredentials studentProfileOtherCredentials { get; set; }
 
     }
     public class StudentProfileCertifications
@@ -231,6 +230,11 @@ namespace ThoughtFocus.Domain.Request.StudentProfile
     public class StudentProfileCertificationNotes
     {
         public string CertificationNotesJSON { get; set; }
+
+    }
+    public class StudentProfileOtherCredentials
+    {
+        public string OtherCredentialsJSON { get; set; }
 
     }
     public class StudentProfileCertificationsDropDownResponse : BaseResponse
