@@ -16,7 +16,7 @@ namespace ThoughtFocus.Service.Interfaces
         BaseResponse SaveStudentProfileData(SaveStudentProfileDataRequest input);
         List<ApplicationList> GetApplications(int userId, string identifier, int roleID);
         SemesterTermListResponse GetSemesterList(int applicationId);
-        ApplicationProgramListResponse GetApplicationProgramList(int userID, int applicationTypeID, string termCode);
+        ApplicationProgramListResponse GetApplicationProgramList(int userID, int applicationTypeID, string termCode, int roleID);
         StudentAppliedFormsByProgramsResponse GetStudentAppliedFormsByPrograms(int programID, string termCode, string CSULBID);
     }
 }
