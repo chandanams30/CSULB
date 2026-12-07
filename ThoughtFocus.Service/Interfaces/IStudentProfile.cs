@@ -46,6 +46,9 @@ namespace ThoughtFocus.Service.Interfaces
         ExitSurveyAttachementDetailsResponse GetExitSurveyAttachementDetails(string formID, string roleID);
         DownloadExitSurveyAttachementResponse DownloadExitSurveyAttachement(Guid UniqueID);
         BaseResponse DeleteExitSurveyAttachement(DeleteExitSurveyAttachementRequest input);
+        BaseResponse SaveStudentProfileCertificationsData(StudentProfileCertificationsRequest input);
+        StudentProfileCertificationsResponse GetStudentProfileCertificationsData(string CSULBID, int UserID, int formID);
+        StudentProfileCertificationsDropDownResponse GetStudentProfileCertificationsDropDowns(string Identifier);
 
 
     }

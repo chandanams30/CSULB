@@ -653,5 +653,66 @@ namespace CSULB_COE.Controllers
                 return response;
             }
         }
+
+        [HttpPost("SaveStudentProfileCertificationsData")]
+        public BaseResponse SaveStudentProfileCertificationsData(StudentProfileCertificationsRequest input)
+        {
+            try
+            {
+                BaseResponse response = new BaseResponse();
+
+                response = _studentProfileService.SaveStudentProfileCertificationsData(input);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                BaseResponse response = new BaseResponse();
+                response.IsSuccess = false;
+                response.Message = "Failed to save data , please try after sometime";
+                response.StackTrace = ex.Message;
+                _logger.LogError(ex, ex.Message);
+                return response;
+            }
+        }
+        [HttpGet("GetStudentProfileCertificationsData")]
+        public StudentProfileCertificationsResponse GetStudentProfileCertificationsData(string CSULBID, int UserID, int formID)
+        {
+            try
+            {
+
+                StudentProfileCertificationsResponse response = _studentProfileService.GetStudentProfileCertificationsData(CSULBID, UserID, formID);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                StudentProfileCertificationsResponse response = new StudentProfileCertificationsResponse();
+                response.IsSuccess = false;
+                response.Message = "Failed to retrieve data , please try after sometime";
+                response.StackTrace = ex.Message;
+                _logger.LogError(ex, ex.Message);
+                return response;
+            }
+        }
+
+        [HttpGet("GetStudentProfileCertificationsDropDowns")]
+        public StudentProfileCertificationsDropDownResponse GetStudentProfileCertificationsDropDowns(string Identifier)
+        {
+            try
+            {
+
+                StudentProfileCertificationsDropDownResponse response = _studentProfileService.GetStudentProfileCertificationsDropDowns(Identifier);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                StudentProfileCertificationsDropDownResponse response = new StudentProfileCertificationsDropDownResponse();
+                response.IsSuccess = false;
+                response.Message = "Failed to retrieve data , please try after sometime";
+                response.StackTrace = ex.Message;
+                _logger.LogError(ex, ex.Message);
+                return response;
+            }
+        }
+
     }
 }
