@@ -2232,7 +2232,7 @@ namespace ThoughtFocus.Service.Implementation
                                           new SqlParameter("@CSULBID", SqlDbType.VarChar,9) { Value = input.CSULBID  },
                                           new SqlParameter("@FormID", SqlDbType.BigInt) { Value = input.FormID  },
                                           new SqlParameter("@UserID", SqlDbType.BigInt) { Value = input.UserId },
-                                          new SqlParameter("@CredentialApplicationJSON", SqlDbType.NVarChar,255) { Value = input.CredentialApplicationJSON },
+                                          new SqlParameter("@CredentialApplicationJSON", SqlDbType.NVarChar,255) { Value = input.CertificationsJSON },
                                         };
 
             int id = _helper.InsertTable("[dbo].[SaveStudentProfileCertificationsData]", parameters);
@@ -2280,10 +2280,16 @@ namespace ThoughtFocus.Service.Implementation
                         CertificationNotesJSON = Convert.ToString(row["CertificationNotesJSON"])
 
                     }).FirstOrDefault();
+
+                    obj.studentProfileOtherCredentials = dtStudentProfile.Tables[0].AsEnumerable().Select(row => new StudentProfileOtherCredentials
+                    {
+                        OtherCredentialsJSON = Convert.ToString(row["OtherCredentialsJSON"])
+
+                    }).FirstOrDefault();
                 }
                 obj.IsSuccess = true;
                 obj.Message = "Data Retrieved Successfully";
-
+                
             }
             catch (Exception ex)
             {
