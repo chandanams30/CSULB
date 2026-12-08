@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using Nancy;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Org.BouncyCastle.Asn1.Ocsp;
 using Org.BouncyCastle.Tls.Crypto.Impl.BC;
 using System;
 using System.Collections.Generic;
@@ -2227,12 +2228,14 @@ namespace ThoughtFocus.Service.Implementation
         public BaseResponse SaveStudentProfileCertificationsData(StudentProfileCertificationsRequest input)
         {
             BaseResponse response = new BaseResponse();
+            string certificationsJSON = JsonConvert.SerializeObject(input.CertificationsJSON);
+
             SqlParameter[] parameters =
                                        {
                                           new SqlParameter("@CSULBID", SqlDbType.VarChar,9) { Value = input.CSULBID  },
                                           new SqlParameter("@FormID", SqlDbType.BigInt) { Value = input.FormID  },
                                           new SqlParameter("@UserID", SqlDbType.BigInt) { Value = input.UserId },
-                                          new SqlParameter("@CredentialApplicationJSON", SqlDbType.NVarChar,255) { Value = input.CertificationsJSON },
+                                          new SqlParameter("@CertificationsJSON", SqlDbType.VarChar,-1) { Value = JsonConvert.SerializeObject(input.CertificationsJSON) },
                                         };
 
             int id = _helper.InsertTable("[dbo].[SaveStudentProfileCertificationsData]", parameters);
@@ -2248,14 +2251,13 @@ namespace ThoughtFocus.Service.Implementation
                                     {
                                           new SqlParameter("@FormID", SqlDbType.BigInt) { Value = formID },
                                           new SqlParameter("@CSULBID", SqlDbType.VarChar, 9) { Value = CSULBID },
-                                           new SqlParameter("@UserID", SqlDbType.BigInt) { Value = UserID },
-                                          new SqlParameter("@FormID", SqlDbType.BigInt) { Value = formID }
+                                           new SqlParameter("@UserID", SqlDbType.BigInt) { Value = UserID }
 
         };
-            DataSet dtStudentProfile = _helper.GetDataSet("[dbo].[GetStudentTeachingObservations]", parameters);
+            DataSet dtStudentProfile = _helper.GetDataSet("[dbo].[GetStudentProfileCertificationsData]", parameters);
             try
             {
-                if (dtStudentProfile.Tables.Count > 0)
+                if (dtStudentProfile != null && dtStudentProfile.Tables.Count > 0)
                 {
                     obj.studentProfileCertifications = dtStudentProfile.Tables[0].AsEnumerable().Select(row => new StudentProfileCertifications
                     {
@@ -2284,6 +2286,12 @@ namespace ThoughtFocus.Service.Implementation
                     obj.studentProfileOtherCredentials = dtStudentProfile.Tables[0].AsEnumerable().Select(row => new StudentProfileOtherCredentials
                     {
                         OtherCredentialsJSON = Convert.ToString(row["OtherCredentialsJSON"])
+
+                    }).FirstOrDefault();
+
+                    obj.studentProfileRenewalCodes = dtStudentProfile.Tables[0].AsEnumerable().Select(row => new StudentProfileRenewalCodes
+                    {
+                        RenewalCodesJSON = Convert.ToString(row["RenewalCodesJSON"])
 
                     }).FirstOrDefault();
                 }
@@ -2316,8 +2324,8 @@ namespace ThoughtFocus.Service.Implementation
                 {
                     obj.studentProfileCertificationsDropDown = dtStudentProfile.Tables[0].AsEnumerable().Select(row => new StudentProfileCertificationsDropDown
                     {
-                        Identifier = Convert.ToString(row["CSULBID"]),
-                        Name = Convert.ToString(row["CredentialApplicationJSON"])
+                        Identifier = Convert.ToString(row["Identifier"]),
+                        Name = Convert.ToString(row["Name"])
 
                     }).ToList();
                 }
