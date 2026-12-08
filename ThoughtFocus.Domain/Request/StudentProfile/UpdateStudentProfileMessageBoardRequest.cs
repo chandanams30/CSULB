@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json.Linq;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using ThoughtFocus.Domain.Response;
@@ -190,7 +191,7 @@ namespace ThoughtFocus.Domain.Request.StudentProfile
     public class StudentProfileCertificationsRequest
     {
         public string CSULBID { get; set; }
-        public string CertificationsJSON { get; set; }
+        public JObject CertificationsJSON { get; set; }
         public int FormID { get; set; }
         public int UserId { get; set; }
 
@@ -204,6 +205,7 @@ namespace ThoughtFocus.Domain.Request.StudentProfile
         public StudentProfileOtherCredentials studentProfileOtherCredentials { get; set; }
 
     }
+    
     public class StudentProfileCertifications
     {
         public int ID { get; set; }
