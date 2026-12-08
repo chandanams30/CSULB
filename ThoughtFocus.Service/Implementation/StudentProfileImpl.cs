@@ -29,6 +29,7 @@ using ThoughtFocus.Domain.Enumeration;
 using ThoughtFocus.Domain.Request.FieldWork;
 using ThoughtFocus.Domain.Request.InitialCredentialProgram;
 using ThoughtFocus.Domain.Request.StudentProfile;
+using ThoughtFocus.Domain.Request.StudentTeachingMilestone;
 using ThoughtFocus.Domain.Response;
 using ThoughtFocus.Domain.Response.Application;
 using ThoughtFocus.Domain.Response.FieldWork;
@@ -36,6 +37,7 @@ using ThoughtFocus.Domain.Response.GraduateProgram;
 using ThoughtFocus.Domain.Response.InitialCredentialProgram;
 using ThoughtFocus.Domain.Response.SearchApplication;
 using ThoughtFocus.Domain.Response.StudentProfile;
+using ThoughtFocus.Domain.Response.StudentTeachingMilestone;
 using ThoughtFocus.Service.Interfaces;
 
 
@@ -256,6 +258,40 @@ namespace ThoughtFocus.Service.Implementation
                                                            StateHandler = Convert.ToString(row["StateHandler"])
 
                                                        }).FirstOrDefault();
+                    obj.CertificateAttachmentsInformation = dtStudentProfile != null && dtStudentProfile.Tables.Count > 1 && dtStudentProfile.Tables[7].Rows.Count > 0
+                    ? dtStudentProfile.Tables[7].AsEnumerable()
+                        .Select(row => new CertificateAttachmentsInformation
+                        {
+                            ID = row["ID"] != DBNull.Value
+                                ? Convert.ToInt32(row["ID"])
+                                : 0,
+
+                            DocumentID = row["DocumentID"] != DBNull.Value
+                                ? Convert.ToInt32(row["DocumentID"])
+                                : 0,
+
+                            DocumentName = row["DocumentName"] != DBNull.Value
+                                ? Convert.ToString(row["DocumentName"])
+                                : null,
+
+                            FileName = row["FileName"] != DBNull.Value
+                                ? Convert.ToString(row["FileName"])
+                                : null,
+
+                            FileExtn = row["FileExtn"] != DBNull.Value
+                                ? Convert.ToString(row["FileExtn"])
+                                : null,
+
+                            UniqueID = row["UniqueID"] != DBNull.Value &&
+                                       !string.IsNullOrWhiteSpace(Convert.ToString(row["UniqueID"]))
+                                ? Guid.Parse(Convert.ToString(row["UniqueID"]))
+                                : Guid.Empty,
+
+                            FolderName = row["FolderName"] != DBNull.Value
+                                ? Convert.ToString(row["FolderName"])
+                                : null
+                        }).ToList()
+                    : new List<CertificateAttachmentsInformation>();
 
                     if (!string.IsNullOrEmpty(obj.studentProfile.SSNNumber) && obj.studentProfile.SSNNumber != null)
                     {
@@ -2353,7 +2389,147 @@ namespace ThoughtFocus.Service.Implementation
             return obj;
 
         }
+        public AttachmentResponse UpsertAttachement(UpsertAttachments input)
+        {
+            AttachmentResponse response = new AttachmentResponse();
+            SqlParameter[] parameters =
+                          {
+                                          new SqlParameter("@FormID", SqlDbType.BigInt) { Value = input.FormID },
+                                          new SqlParameter("@DocumentID", SqlDbType.BigInt) { Value = input.DocumentID },
+                                          new SqlParameter("@UniqueID", SqlDbType.UniqueIdentifier) { Value = input.UniqueID },
+                                          new SqlParameter("@FileName", SqlDbType.NVarChar, 200) { Value = input.FileName },
+                                          new SqlParameter("@FileExtn", SqlDbType.NVarChar, 20) { Value = input.FileExtn },
+                                          new SqlParameter("@CreatedBy", SqlDbType.BigInt) { Value = input.CreatedBy }
+                                        };
+            DataTable dtFormAttachment = _helper.GetDataTable("[dbo].[UpsertAttachements]", parameters);
+            if (input.FileContent != null && input.FileContent.Length > 0)
+            {
+                string fileName = string.Empty;
+                string fileExtension = string.Empty;
+                string fileExtensionWord = string.Empty;
+                string userFolderName = string.Empty;
+                string savedFileName = string.Empty;
+                string subSectionName = string.Empty;
+                var fileRepoPath = _configuration["ApplicationKeys:FileRepository"];
 
+                var workingFolderPath = Path.Combine(fileRepoPath, "WorkingFolder");
+                if (input.FileName != string.Empty)
+                {
 
+                    if (fileExtension.ToUpper() == "PNG" || fileExtension.ToUpper() == "JPG" || fileExtension.ToUpper() == "JPEG")
+                    {
+                        // logic to convert png to pdf 
+                        byte[] imageContent = null;
+                        imageContent = GetImageFilecontent(input.FileContent);
+                        input.FileContent = null;
+                        input.FileContent = imageContent;
+                        fileExtension = "pdf";
+                    }
+                }
+                if (dtFormAttachment.Rows.Count > 0 && input.FileName != string.Empty)
+                {
+                    string[] folderSplit = dtFormAttachment.Rows[0]["FolderName"].ToString().Split('~');
+                    userFolderName = folderSplit[0].ToString();
+                    string dirUserFolderPath = Path.Combine(fileRepoPath, userFolderName);
+                    fileName = input.FormID + "_" + input.FileName;
+                    if (Directory.Exists(dirUserFolderPath))
+                    {
+                        string dirForm = Path.Combine(dirUserFolderPath, "Form");
+                        if (Directory.Exists(dirForm))
+                        {
+                            File.WriteAllBytes(Path.Combine(dirForm, fileName + "." + input.FileExtn), input.FileContent);
+
+                        }
+                        else
+                        {
+                            Directory.CreateDirectory(dirForm);
+                            File.WriteAllBytes(Path.Combine(dirForm, fileName + "." + input.FileExtn), input.FileContent);
+
+                        }
+                    }
+                    else
+                    {
+                        string dirForm = Path.Combine(dirUserFolderPath, "Form");
+                        DirectoryInfo dirUserFolder = System.IO.Directory.CreateDirectory(dirUserFolderPath);
+                        DirectoryInfo dirFieldWorkFolder = System.IO.Directory.CreateDirectory(dirForm);
+                        DirectorySecurity dSecurity = dirFieldWorkFolder.GetAccessControl();
+                        dSecurity.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier(WellKnownSidType.WorldSid, null), FileSystemRights.FullControl, InheritanceFlags.ObjectInherit | InheritanceFlags.ContainerInherit, PropagationFlags.NoPropagateInherit, AccessControlType.Allow));
+                        dirFieldWorkFolder.SetAccessControl(dSecurity);
+                        File.WriteAllBytes(Path.Combine(dirForm, fileName + "." + input.FileExtn), input.FileContent);
+
+                    }
+                    response.FileName = Convert.ToString(dtFormAttachment.Rows[0]["FileName"]);
+                    response.FileExtn = Convert.ToString(dtFormAttachment.Rows[0]["FileExtn"]);
+                    response.UniqueID = (Guid)(dtFormAttachment.Rows[0]["UniqueID"]);
+                    response.AttachementID = Convert.ToInt32(dtFormAttachment.Rows[0]["AttachementID"]);
+                    response.IsSuccess = true;
+                    response.Message = "Attachment Uploaded Successfully";
+                }
+                return response;
+            }
+            else
+            {
+                response.IsSuccess = true;
+                response.Message = "No Attachment to upload";
+                return response;
+            }
+        }
+        public DownloadAttachementResponse DownloadAttachement(Guid UniqueID)
+        {
+            DownloadAttachementResponse obj = new DownloadAttachementResponse();
+
+            SqlParameter[] parameters =
+                                     {
+                                          new SqlParameter("@UniqueID", SqlDbType.UniqueIdentifier) { Value = UniqueID }
+                                     };
+            DataTable dtAttachments = _helper.GetDataTable("[dbo].[GetAttachement]", parameters);
+            obj = dtAttachments.AsEnumerable().Select(row =>
+                                          new DownloadAttachementResponse
+                                          {
+                                              ID = Convert.ToInt32(row["ID"]),
+                                              UniqueID = Guid.Parse(row["UniqueID"].ToString()),
+                                              FileName = Convert.ToString(row["FileName"]) + "." + Convert.ToString(row["FileExtn"]),
+                                              FolderName = Convert.ToString(row["FolderName"]),
+                                              CreatedBy = Convert.ToInt32(row["CreatedBy"]),
+                                              CreatedDate = Convert.ToDateTime(row["CreatedDate"] == DBNull.Value ? null : row["CreatedDate"]),
+                                              FileContent = row["FileName"] == DBNull.Value || Convert.ToString(row["FileName"]) == string.Empty ? null : GetProfileAttachmentFileContent(_utils.GetAttachmentsFolderName(row["FolderName"].ToString()), _utils.GetAttachmentsSavedFileName(row["FolderName"].ToString()) + "." + Convert.ToString(row["FileExtn"]))
+                                          }).FirstOrDefault();
+            obj.IsSuccess = true;
+            obj.Message = "Attachment retrieved Successfully";
+
+            return obj;
+        }
+        public BaseResponse DeleteAttachement(DeleteAttachementRequest input)
+        {
+            BaseResponse response = new BaseResponse();
+            SqlParameter[] parameters =
+                                    {
+                                           new SqlParameter("@UniqueID", SqlDbType.UniqueIdentifier) { Value = input.UniqueID }
+                                     };
+            try
+            {
+                DataTable dtAttachment = _helper.GetDataTable("[dbo].[DeleteAttachement]", parameters);
+                if (dtAttachment.Rows.Count > 0)
+                {
+                    if (Convert.ToString(dtAttachment.Rows[0]["RESULT"]) == "SUCCESS")
+                    {
+                        response.Message = "Attachment Deleted Successfully";
+                        response.IsSuccess = true;
+                    }
+                    else if (Convert.ToString(dtAttachment.Rows[0]["RESULT"]) == "FAILURE")
+                    {
+                        response.Message = "Failed to Delete Attachment";
+                        response.IsSuccess = true;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.IsSuccess = false;
+                response.Message = "Data Retrieval Failed , Please contact site admin ";
+                response.StackTrace = ex.Message;
+            }
+            return response;
+        }
     }
 }

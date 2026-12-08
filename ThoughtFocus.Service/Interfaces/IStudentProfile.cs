@@ -7,6 +7,8 @@ using ThoughtFocus.Domain.Response;
 using ThoughtFocus.Domain.Response.Application;
 using ThoughtFocus.Domain.Response.FieldWork;
 using ThoughtFocus.Domain.Response.StudentProfile;
+using ThoughtFocus.Domain.Request.StudentTeachingMilestone;
+using ThoughtFocus.Domain.Response.StudentTeachingMilestone;
 
 namespace ThoughtFocus.Service.Interfaces
 {
@@ -46,7 +48,9 @@ namespace ThoughtFocus.Service.Interfaces
         BaseResponse SaveStudentProfileCertificationsData(StudentProfileCertificationsRequest input);
         StudentProfileCertificationsResponse GetStudentProfileCertificationsData(string CSULBID, int UserID, int formID);
         StudentProfileCertificationsDropDownResponse GetStudentProfileCertificationsDropDowns(string Identifier);
-
+        AttachmentResponse UpsertAttachement(UpsertAttachments input);
+        DownloadAttachementResponse DownloadAttachement(Guid UniqueID);
+        BaseResponse DeleteAttachement(DeleteAttachementRequest input);
 
     }
 }

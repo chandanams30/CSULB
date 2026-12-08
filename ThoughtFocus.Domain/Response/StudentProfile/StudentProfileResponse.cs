@@ -17,6 +17,7 @@ namespace ThoughtFocus.Domain.Response.StudentProfile
         public AdmitDecision admitDecision { get; set; }
         public StudentProfileRoleHandler StudentProfileRoleHandler { get; set; }
         public StudentProfileStateHandler StudentProfileStateHandler { get;set ;}
+        public List<CertificateAttachmentsInformation> CertificateAttachmentsInformation { get; set; }
 
     }
 
@@ -222,4 +223,15 @@ namespace ThoughtFocus.Domain.Response.StudentProfile
      {
         public string StateHandler { get; set; }
      }
+    public class CertificateAttachmentsInformation
+    {
+        public int ID { get; set; }
+        public int DocumentID { get; set; }
+        public string DocumentName { get; set; }
+        public string FileName { get; set; }
+        public string FileExtn { get; set; }
+        public Guid UniqueID { get; set; }
+        public string FolderName { get; set; }
+
+    }
 }
