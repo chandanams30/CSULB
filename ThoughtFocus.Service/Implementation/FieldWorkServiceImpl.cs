@@ -1781,7 +1781,7 @@ namespace ThoughtFocus.Service.Implementation
                                                       FieldWorkId = Convert.ToInt32(row["FieldWorkId"]),
                                                       EvaluatorName = Convert.ToString(row["EvaluatorName"]),
                                                       EvaluatorEmail = Convert.ToString(row["EvaluatorEmail"]),
-                                                      CreatedBy = Convert.ToInt16(row["CreatedBY"]),
+                                                      CreatedBy = Convert.ToInt32(row["CreatedBY"]),
                                                       CreatedDate = Convert.ToDateTime(row["CreatedDate"]),
                                                       EvaluationURL = Convert.ToString(row["EvaluationURL"]),
                                                       EvaluationURLValidTill = Convert.ToDateTime(row["EvaluationURLValidTill"] == DBNull.Value ? null : row["EvaluationURLValidTill"]),
